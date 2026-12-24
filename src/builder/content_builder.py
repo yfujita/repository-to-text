@@ -43,18 +43,28 @@ class ContentBuilder:
         Returns:
             String containing formatted code listings with file paths and contents.
         """
-        return self._build_code_list_recursive(self.whole_structure, '')
+        return ''.join(self.build_code_blocks())
 
-    def _build_code_list_recursive(self, structure: List[Dict[str, Any]], parent_path: str) -> str:
-        """Recursively build code listing text."""
-        parts: List[str] = []
+    def build_code_blocks(self) -> List[str]:
+        """Build one code listing block per file.
+
+        Returns:
+            List of formatted blocks, each holding one file's path and content.
+        """
+        return self._build_code_blocks_recursive(self.whole_structure, '')
+
+    def _build_code_blocks_recursive(self, structure: List[Dict[str, Any]], parent_path: str) -> List[str]:
+        """Recursively build code listing blocks."""
+        blocks: List[str] = []
         for item in structure:
             if item['type'] == 'directory':
-                parts.append(self._build_code_list_recursive(item['children'], f'{parent_path}/{item["name"]}'))
+                blocks.extend(self._build_code_blocks_recursive(item['children'], f'{parent_path}/{item["name"]}'))
             else:
-                parts.append(CODE_SEPARATOR_LINE)
-                parts.append(f'FilePath: {parent_path}/{item["name"]}\n')
-                parts.append('\n')
-                parts.append(item['content'] + '\n')
-                parts.append('\n')
-        return ''.join(parts)
+                blocks.append(''.join([
+                    CODE_SEPARATOR_LINE,
+                    f'FilePath: {parent_path}/{item["name"]}\n',
+                    '\n',
+                    item['content'] + '\n',
+                    '\n',
+                ]))
+        return blocks

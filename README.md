@@ -13,13 +13,31 @@
 ### Docker（推奨）
 
 ```bash
-bash run.sh /path/to/repository > out.txt
+bash run.sh /path/to/repository -o out.txt
 ```
+
+`-o` を省略すると標準出力に出力する（`> out.txt` でのリダイレクトも可）。
+
+### ファイル分割
+
+`-s` に1ファイルあたりの上限サイズを指定すると、分割して出力する（`-o` が必須）。
+
+```bash
+bash run.sh /path/to/repository -o out.txt -s 100K
+# => out_001.txt, out_002.txt, ...
+```
+
+- サイズはバイト数（UTF-8）。`K`(1024)、`M`(1024×1024) の単位も使える
+- 1つの対象ファイルの内容が複数の出力ファイルにまたがることはない
+- 単体で上限を超える対象ファイルは、それ1つだけで1ファイルにする（上限を超える）
+- 冒頭の説明文と Project Tree は1つ目のファイルにのみ含まれる。全ファイルを順に連結すると、分割しない場合と同じ内容になる
+- 以前の実行で作られた番号付きファイルは削除されず、警告が表示される
+- 出力先を対象リポジトリ内にすると、次回実行時に出力ファイルも読み込まれるので注意
 
 `.gitignore` に加えて除外したいディレクトリ・ファイルがある場合は、第2引数以降に指定する（gitignore と同じパターン形式）。
 
 ```bash
-bash run.sh /path/to/repository node_modules dist "*.log" > out.txt
+bash run.sh /path/to/repository node_modules dist "*.log" -o out.txt
 ```
 
 ### ローカル実行
@@ -28,7 +46,7 @@ bash run.sh /path/to/repository node_modules dist "*.log" > out.txt
 pip install -r requirements.txt
 export REPO_PATH=/path/to/repository
 export IGNORE_DIRS="node_modules,dist"  # 任意
-python src/main.py > out.txt
+python src/main.py -o out.txt          # -s 100K で分割
 ```
 
 ## 出力形式
