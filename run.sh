@@ -39,6 +39,10 @@ if [ -n "$OUTPUT" ]; then
     # 出力先をマウントし、ホスト側のユーザー権限で書き込む
     DOCKER_ARGS+=(-v "$OUTPUT_DIR":/output --user "$(id -u):$(id -g)"
                   -e OUTPUT_PATH="/output/$(basename "$OUTPUT")" -e SPLIT_SIZE="$SPLIT_SIZE")
+    # --user では補助グループが引き継がれないため、明示的に追加する
+    for gid in $(id -G); do
+        DOCKER_ARGS+=(--group-add "$gid")
+    done
 fi
 
 docker build -t repository-to-text:latest "$(dirname "$0")" || exit 1

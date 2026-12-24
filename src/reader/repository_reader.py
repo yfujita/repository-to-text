@@ -33,7 +33,8 @@ class RepositoryReader:
 
         try:
             items = sorted(dir_path.iterdir())
-        except PermissionError:
+        except PermissionError as e:
+            print(f"Warning: Could not read directory {dir_path}: {e}", file=sys.stderr)
             return result
 
         for item in items:

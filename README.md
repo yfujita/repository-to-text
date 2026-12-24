@@ -49,6 +49,13 @@ export IGNORE_DIRS="node_modules,dist"  # 任意
 python src/main.py -o out.txt          # -s 100K で分割
 ```
 
+## テスト
+
+```bash
+pip install -r requirements.txt
+python -m unittest discover -s tests
+```
+
 ## 出力形式
 
 こんな感じで出力される：

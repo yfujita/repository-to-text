@@ -53,7 +53,9 @@ def write_output(blocks: List[str], output_path: str, max_bytes: int = 0) -> Lis
 
     if max_bytes:
         chunks = split_into_chunks(blocks, max_bytes)
-        paths = [path.with_name(f'{path.stem}_{i:03d}{path.suffix}')
+        # widen the number so that name order matches part order
+        digits = max(3, len(str(len(chunks))))
+        paths = [path.with_name(f'{path.stem}_{i:0{digits}d}{path.suffix}')
                  for i in range(1, len(chunks) + 1)]
     else:
         chunks = [''.join(blocks)]
